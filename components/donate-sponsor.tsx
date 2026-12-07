@@ -1,11 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { site } from '@/lib/site-data'
 
 type FormStatus = 'idle' | 'sending' | 'sent' | 'error'
 
 export function DonateSponsor() {
   const [status, setStatus] = useState<FormStatus>('idle')
+  const [errorMessage, setErrorMessage] = useState('')
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -18,10 +20,20 @@ export function DonateSponsor() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       })
-      if (!res.ok) throw new Error('Request failed')
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setErrorMessage(
+          body.error ?? `Something went wrong. Please email ${site.email}.`,
+        )
+        setStatus('error')
+        return
+      }
       setStatus('sent')
       form.reset()
     } catch {
+      setErrorMessage(
+        `Couldn't reach the server. Please email ${site.email}.`,
+      )
       setStatus('error')
     }
   }
@@ -66,6 +78,15 @@ export function DonateSponsor() {
       </p>
 
       <form onSubmit={handleSubmit} className="mx-auto mt-8 max-w-[750px] space-y-5 text-left">
+        {/* Honeypot. Hidden from people, tempting to bots. */}
+        <input
+          type="text"
+          name="company"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="absolute left-[-9999px] h-0 w-0 opacity-0"
+        />
         <div>
           <label htmlFor="sponsor-name" className="mb-1 block text-sm font-medium text-foreground">
             Name
@@ -133,10 +154,7 @@ export function DonateSponsor() {
             </span>
           )}
           {status === 'error' && (
-            <span className="text-destructive">
-              Something went wrong sending your message. Please try again or
-              email us directly at joeshopefoundation@gmail.com.
-            </span>
+            <span className="text-destructive">{errorMessage}</span>
           )}
         </p>
       </form>

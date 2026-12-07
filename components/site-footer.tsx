@@ -1,4 +1,5 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
+import { NewsletterSignup } from '@/components/newsletter-signup'
 
 function FacebookIcon({ className }: { className?: string }) {
   return (
@@ -79,6 +80,10 @@ export function SiteFooter() {
             </li>
           </ul>
         </div>
+      </div>
+
+      <div className="mx-auto max-w-[1140px] px-6 pb-16 text-center">
+        <NewsletterSignup />
       </div>
 
       <div className="bg-black py-10 text-center">
